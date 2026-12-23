@@ -53,7 +53,7 @@ pub fn build(b: *std.Build) void {
         .root_module = bootloader_module,
     });
     // efi.entry = .{.symbol_name = "EfiMain"};
-    efi.subsystem = .EfiApplication;
+    efi.subsystem = .efi_application;
     var efi_install_step = b.addInstallArtifact(efi, .{});
 
     const kernel = b.addExecutable(.{

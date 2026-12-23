@@ -43,7 +43,7 @@ pub fn loadKernel(boot: *uefi.tables.BootServices, rootdir: *const uefi.protocol
         return uefi.Error.Aborted;
     };
 
-    const p_headers = alloc.alloc(std.elf.Elf64_Phdr, header.phnum) catch return uefi.Error.OutOfResources;
+    const p_headers = alloc.alloc(std.elf.Elf64.Phdr, header.phnum) catch return uefi.Error.OutOfResources;
 
     var ph_it: elfAddon.ProgramHeaderIterator = .{ .elf_header = header, .file_reader = &kernel_reader };
     var i: usize = 0;
@@ -55,16 +55,16 @@ pub fn loadKernel(boot: *uefi.tables.BootServices, rootdir: *const uefi.protocol
     var image_start: usize = std.math.maxInt(usize);
     var image_end: usize = 0;
     for (p_headers) |next| {
-        if (next.p_type != std.elf.PT_LOAD) continue;
+        if (next.type != std.elf.PT.LOAD) continue;
 
-        const alignment = @max(next.p_align, PAGE_SIZE);
+        const alignment = @max(next.@"align", PAGE_SIZE);
 
-        const hdr_begin = std.mem.alignBackward(u64, next.p_vaddr, alignment);
+        const hdr_begin = std.mem.alignBackward(u64, next.vaddr, alignment);
         if (image_start > hdr_begin) {
             image_start = hdr_begin;
         }
 
-        const hdr_end = std.mem.alignForward(u64, next.p_vaddr + next.p_memsz, alignment);
+        const hdr_end = std.mem.alignForward(u64, next.vaddr + next.memsz, alignment);
         if (image_end < hdr_end) {
             image_end = hdr_end;
         }
@@ -87,13 +87,13 @@ pub fn loadKernel(boot: *uefi.tables.BootServices, rootdir: *const uefi.protocol
     @memset(image_addr, 0);
 
     for (p_headers) |next| {
-        if (next.p_type != std.elf.PT_LOAD) continue;
+        if (next.type != std.elf.PT.LOAD) continue;
 
-        const phdr_addr = next.p_vaddr - image_start;
-        const phdr_addr_end = phdr_addr + next.p_filesz;
+        const phdr_addr = next.vaddr - image_start;
+        const phdr_addr_end = phdr_addr + next.filesz;
         const phdr_slice = image_addr[phdr_addr..phdr_addr_end];
 
-        kernel_image.setPosition(next.p_offset) catch return handleReaderError();
+        kernel_image.setPosition(next.offset) catch return handleReaderError();
         _ = kernel_image.read(phdr_slice) catch return handleReaderError();
     }
 

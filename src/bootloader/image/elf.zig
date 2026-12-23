@@ -3,8 +3,8 @@
 const std = @import("std");
 const elf = std.elf;
 const Header = elf.Header;
-const Elf64_Phdr = elf.Elf64_Phdr;
-const Elf32_Phdr = elf.Elf32_Phdr;
+const Elf64_Phdr = elf.Elf64.Phdr;
+const Elf32_Phdr = elf.Elf32.Phdr;
 const UEFIReader = @import("UEFIReader.zig");
 
 pub const ProgramHeaderIterator = struct {
@@ -28,7 +28,7 @@ pub const ProgramHeaderIterator = struct {
     }
 };
 
-fn takePhdr(reader: *std.io.Reader, elf_header: Header) !?Elf64_Phdr {
+fn takePhdr(reader: *std.Io.Reader, elf_header: Header) !?Elf64_Phdr {
     if (elf_header.is_64) {
         const phdr = try reader.takeStruct(Elf64_Phdr, elf_header.endian);
         return phdr;
@@ -36,13 +36,13 @@ fn takePhdr(reader: *std.io.Reader, elf_header: Header) !?Elf64_Phdr {
 
     const phdr = try reader.takeStruct(Elf32_Phdr, elf_header.endian);
     return .{
-        .p_type = phdr.p_type,
-        .p_offset = phdr.p_offset,
-        .p_vaddr = phdr.p_vaddr,
-        .p_paddr = phdr.p_paddr,
-        .p_filesz = phdr.p_filesz,
-        .p_memsz = phdr.p_memsz,
-        .p_flags = phdr.p_flags,
-        .p_align = phdr.p_align,
+        .type = phdr.type,
+        .offset = phdr.offset,
+        .vaddr = phdr.vaddr,
+        .paddr = phdr.paddr,
+        .filesz = phdr.filesz,
+        .memsz = phdr.memsz,
+        .flags = phdr.flags,
+        .@"align" = phdr.@"align",
     };
 }
