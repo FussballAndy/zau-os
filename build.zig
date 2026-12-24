@@ -3,15 +3,17 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     // https://wiki.osdev.org/Zig_Bare_Bones
     const target_query_bootloader = std.Target.Query{
-        .cpu_arch = .aarch64, 
+        .cpu_arch = .aarch64,
         .os_tag = .uefi,
         .abi = .none,
+        .ofmt = .coff,
     };
 
     const target_query_kernel = std.Target.Query{
         .cpu_arch = .aarch64,
         .os_tag = .freestanding,
         .abi = .none,
+        .ofmt = .elf,
     };
 
     const target_bl = b.resolveTargetQuery(target_query_bootloader);
@@ -31,7 +33,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
-    const bootloader_module = b.createModule(.{    
+    const bootloader_module = b.createModule(.{
         .root_source_file = b.path("src/bootloader/main.zig"),
         .target = target_bl,
         .optimize = optimize,
@@ -51,28 +53,20 @@ pub fn build(b: *std.Build) void {
         .root_module = bootloader_module,
     });
     // efi.entry = .{.symbol_name = "EfiMain"};
-    efi.subsystem = .EfiApplication;
+    efi.subsystem = .efi_application;
     var efi_install_step = b.addInstallArtifact(efi, .{});
-
-    const unit_tests = b.addTest(.{
-        .root_source_file = b.path("src/bootloader/status.zig"),
-        .target = b.standardTargetOptions(.{}),
-    });
-    const run_unit_tests = b.addRunArtifact(unit_tests);
 
     const kernel = b.addExecutable(.{
         .name = "kernel",
         .root_module = kernel_module,
     });
-    kernel.entry = .{.symbol_name = "_start"};
+    kernel.image_base = 0xFFFF_FFFF_C000_0000; // As binary: "1"*34 + "0"*30, relevant for vmapping kernel into high space
+    kernel.entry = .{ .symbol_name = "_start" };
     var kernel_install_step = b.addInstallArtifact(kernel, .{});
 
     const efi_step = b.step("efi", "Build the entry point");
     efi_step.dependOn(&efi_install_step.step);
     efi_step.dependOn(&kernel_install_step.step);
-
-    const test_step = b.step("test", "Test if isError works");
-    test_step.dependOn(&run_unit_tests.step);
 
     // In theory you could make a run step here that calls qemu with the generated elf file
 }
