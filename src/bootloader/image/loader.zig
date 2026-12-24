@@ -9,6 +9,7 @@ const log = @import("../log.zig");
 
 const UEFIReader = @import("UEFIReader.zig");
 const elfAddon = @import("elf.zig");
+const ins = @import("../aarch64/instructions.zig");
 
 pub const entryMod = @import("shared").entry;
 
@@ -96,6 +97,8 @@ pub fn loadKernel(boot: *uefi.tables.BootServices, rootdir: *const uefi.protocol
         kernel_image.setPosition(next.offset) catch return handleReaderError();
         _ = kernel_image.read(phdr_slice) catch return handleReaderError();
     }
+
+    ins.synchronizeCode(image_addr);
 
     try kernel_image.close();
 

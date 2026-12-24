@@ -62,18 +62,13 @@ pub fn startKernel(boot: *uefi.tables.BootServices, allocator: std.mem.Allocator
         return err;
     };
 
-    mair.setupMAIR();
-    pt.setupIdentityMap(allocator, data.physical_start) catch {
+    const tables = pt.setupIdentityMap(allocator, data.physical_start) catch {
         for (0..gop_wrapper.info.horizontal_resolution) |x| {
             gop_wrapper.setPixel(x, 1, .{.red = 255});
         }
         while(true) {}
     };
-    pt.setupTCR();
-
-    while(true) {}
-
-    pt.enableMMU();
+    pt.switchTables(tables, pt.buildTCR(), mair.buildMAIR());
 
     for (0..gop_wrapper.info.vertical_resolution) |y| {
         for (0..gop_wrapper.info.horizontal_resolution) |x| {

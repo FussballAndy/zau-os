@@ -8,8 +8,8 @@ fn bitmaskOf(comptime T: type, comptime field: []const u8) u64 {
     };
 }
 
-inline fn genericFromPointer(comptime T: type, next: *const anyopaque, comptime id: u2) T {
-    const addr = @intFromPtr(next);
+inline fn genericFromAddress(comptime T: type, next: usize, comptime id: u2) T {
+    const addr = next;
     const addr_masked = addr & bitmaskOf(T, "addr");
     return @bitCast(addr_masked | id);
 }
@@ -35,8 +35,8 @@ pub const TableDescriptor = packed struct(u64) {
     _ignored2: u8,
     attributes: TableAttributes,
 
-    pub fn fromPointer(next: *const anyopaque) @This() {
-        return genericFromPointer(@This(), next, 0b11);
+    pub fn fromAddress(next: usize) @This() {
+        return genericFromAddress(@This(), next, 0b11);
     }
 
     pub fn getPointer(s: @This()) *anyopaque {
@@ -74,8 +74,8 @@ pub const BlockDescriptor = packed struct(u64) {
     _res3: u2,
     upper_attributes: UpperAttributes,
 
-    pub fn fromPointer(next: *const anyopaque) @This() {
-        return genericFromPointer(@This(), next, 0b01);
+    pub fn fromAddress(next: usize) @This() {
+        return genericFromAddress(@This(), next, 0b01);
     }
 
     pub fn getPointer(s: @This()) *anyopaque {
@@ -90,8 +90,8 @@ pub const PageDescriptor = packed struct(u64) {
     _res1: u2,
     upper_attributes: UpperAttributes,
 
-    pub fn fromPointer(next: *const anyopaque) @This() {
-        return genericFromPointer(@This(), next, 0b11);
+    pub fn fromAddress(next: usize) @This() {
+        return genericFromAddress(@This(), next, 0b11);
     }
 
     pub fn getPointer(s: @This()) *anyopaque {

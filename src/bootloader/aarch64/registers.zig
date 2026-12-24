@@ -77,6 +77,34 @@ pub const MAIR_EL1 = packed struct(u64) {
     }
 };
 
+/// Cache Type Register, read-only.
+pub const CTR_EL0 = packed struct(u64) {
+    /// log2 of the smallest instruction cache line size in 4 byte words
+    imin_line: u4,
+    _res0: u10,
+    l1ip: u2,
+    /// log2 of the smallest data cache line size in 4 byte words
+    dmin_line: u4,
+    erg: u4,
+    cwg: u4,
+    idc: bool,
+    dic: bool,
+    _res1: u2,
+    tmin_line: u6,
+    _res2: u26,
+
+    pub fn read() @This() {
+        return asm ("mrs %[res], CTR_EL0"
+        : [res] "=r" (-> @This()),
+        );
+    }
+
+    /// Smallest data cache line size in bytes
+    pub fn dataLineSize(self: @This()) usize {
+        return @as(usize, 4) << self.dmin_line;
+    }
+};
+
 pub const TTBR0_EL1 = packed struct(u64) {
     cnp: bool,
     skl: u2,
