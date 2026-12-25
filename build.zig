@@ -4,6 +4,7 @@ pub fn build(b: *std.Build) void {
     // https://wiki.osdev.org/Zig_Bare_Bones
     const target_query_bootloader = std.Target.Query{
         .cpu_arch = .aarch64,
+        .cpu_features_add = std.Target.aarch64.featureSet(&.{.el2vmsa}),
         .os_tag = .uefi,
         .abi = .none,
         .ofmt = .coff,

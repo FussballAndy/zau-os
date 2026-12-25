@@ -17,6 +17,8 @@ const EntryType = sharedModule.entry.EntryType;
 const reg = @import("../aarch64/registers.zig");
 const mair = @import("../aarch64/mair.zig");
 const pt = @import("../aarch64/page_table.zig");
+const el1 = @import("../aarch64//el1.zig");
+const el2 = @import("../aarch64/el2.zig");
 
 fn debug_print_mmap(mmap: *const uefi.tables.MemoryMapSlice) void {
     var iter = mmap.iterator();
@@ -36,6 +38,19 @@ fn copyMemoryMap(mmap: *const uefi.tables.MemoryMapSlice, alloc: std.mem.Allocat
 }
 
 pub fn startKernel(boot: *uefi.tables.BootServices, allocator: std.mem.Allocator, data: *KernelData, gop_wrapper: *GOPWrapper) uefi.Error!void {
+    const current_el = reg.read(reg.CurrentEL).el;
+    switch (current_el) {
+        1 => {},
+        2 => if (reg.read(reg.HCR_EL2).e2h) {
+            log.putslnErr("Unsupported: firmware runs in EL2 with VHE enabled.");
+            return uefi.Error.Unsupported;
+        },
+        else => {
+            log.print("Unsupported exception level: EL{}, expected EL1 or EL2.\r\n", .{current_el});
+            return uefi.Error.Unsupported;
+        },
+    }
+
     const pc = asm ("adr %[ret], ."
         : [ret] "=r" (-> usize),
     );
@@ -67,7 +82,11 @@ pub fn startKernel(boot: *uefi.tables.BootServices, allocator: std.mem.Allocator
         }
         while (true) {}
     };
-    pt.switchTables(tables, pt.buildTCR(), mair.buildMAIR());
+    if (current_el == 2) {
+        el2.dropELAndSwitchTables(tables, pt.buildTCR(), mair.buildMAIR());
+    } else {
+        el1.switchTables(tables, pt.buildTCR(), mair.buildMAIR());
+    }
 
     for (0..gop_wrapper.info.vertical_resolution) |y| {
         for (0..gop_wrapper.info.horizontal_resolution) |x| {

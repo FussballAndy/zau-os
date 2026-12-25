@@ -12,7 +12,7 @@ pub fn synchronizeData() void {
 /// Makes freshly written code visible to instruction fetches: cleans the data cache to the point of
 /// unification and then invalidates the instruction cache.
 pub fn synchronizeCode(code: []const u8) void {
-    const line_size = reg.CTR_EL0.read().dataLineSize();
+    const line_size = reg.read(reg.CTR_EL0).dataLineSize();
 
     const end = @intFromPtr(code.ptr) + code.len;
     var addr = std.mem.alignBackward(usize, @intFromPtr(code.ptr), line_size);
