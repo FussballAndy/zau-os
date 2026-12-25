@@ -11,14 +11,14 @@ pub const SCTLR_EL1 = packed struct(u64) {
 
     pub fn read() @This() {
         return asm ("mrs %[res], SCTLR_EL1"
-        : [res] "=r" (-> @This()),
+            : [res] "=r" (-> @This()),
         );
     }
 
     pub fn write(self: @This()) void {
         asm volatile ("msr SCTLR_EL1, %[val]"
-        :
-        : [val] "r" (self)
+            :
+            : [val] "r" (self),
         );
     }
 };
@@ -43,14 +43,14 @@ pub const TCR_EL1 = packed struct(u64) {
 
     pub fn read() @This() {
         return asm ("mrs %[res], TCR_EL1"
-        : [res] "=r" (-> @This()),
+            : [res] "=r" (-> @This()),
         );
     }
 
     pub fn write(self: @This()) void {
         asm volatile ("msr TCR_EL1, %[val]"
-        :
-        : [val] "r" (self)
+            :
+            : [val] "r" (self),
         );
     }
 };
@@ -65,14 +65,14 @@ pub const MAIR_EL1 = packed struct(u64) {
 
     pub fn read() @This() {
         return asm ("mrs %[res], MAIR_EL1"
-        : [res] "=r" (-> @This()),
+            : [res] "=r" (-> @This()),
         );
     }
 
     pub fn write(self: @This()) void {
         asm volatile ("msr MAIR_EL1, %[val]"
-        :
-        : [val] "r" (self)
+            :
+            : [val] "r" (self),
         );
     }
 };
@@ -95,7 +95,7 @@ pub const CTR_EL0 = packed struct(u64) {
 
     pub fn read() @This() {
         return asm ("mrs %[res], CTR_EL0"
-        : [res] "=r" (-> @This()),
+            : [res] "=r" (-> @This()),
         );
     }
 
@@ -114,14 +114,14 @@ pub const TTBR0_EL1 = packed struct(u64) {
 
     pub fn read() @This() {
         return asm ("mrs %[res], TTBR0_EL1"
-        : [res] "=r" (-> @This()),
+            : [res] "=r" (-> @This()),
         );
     }
 
     pub fn write(self: @This()) void {
         asm volatile ("msr TTBR0_EL1, %[val]"
-        : 
-        : [val] "r" (self)
+            :
+            : [val] "r" (self),
         );
     }
 };
@@ -135,14 +135,14 @@ pub const TTBR1_EL1 = packed struct(u64) {
 
     pub fn read() @This() {
         return asm ("mrs %[res], TTBR1_EL1"
-        : [res] "=r" (-> @This()),
+            : [res] "=r" (-> @This()),
         );
     }
 
     pub fn write(self: @This()) void {
         asm volatile ("msr TTBR1_EL1, %[val]"
-        :
-        : [val] "r" (self)
+            :
+            : [val] "r" (self),
         );
     }
 };

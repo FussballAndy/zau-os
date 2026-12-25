@@ -24,7 +24,7 @@ export fn _start(sys_table: *SystemTable, smap_ptr: [*]memory.SimpleDescriptor, 
     var smap_entry: memory.SimpleDescriptor = std.mem.zeroes(memory.SimpleDescriptor);
 
     for (smap) |desc| {
-        if(desc.usable) {
+        if (desc.usable) {
             smap_entry = desc;
             break;
         }

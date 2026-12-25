@@ -18,11 +18,11 @@ fn lessThanSMap(_: void, a: SimpleDescriptor, b: SimpleDescriptor) bool {
 pub fn buildSimpleMMap(mmap: *uefi.tables.MemoryMapSlice, alloc: Allocator) uefi.Error![]SimpleDescriptor {
     var smap = alloc.alloc(SimpleDescriptor, mmap.info.len) catch return uefi.Error.OutOfResources;
     // probably equivalent to zeroing, but just to be sure.
-    @memset(smap, SimpleDescriptor{.usable = false, .start = 0, .pages = 0, .attribute = std.mem.zeroes(MemoryDescriptorAttribute)});
+    @memset(smap, SimpleDescriptor{ .usable = false, .start = 0, .pages = 0, .attribute = std.mem.zeroes(MemoryDescriptorAttribute) });
     var smap_item: usize = 0;
 
     var iter = mmap.iterator();
-    while(iter.next()) |desc| {
+    while (iter.next()) |desc| {
         smap[smap_item] = .{
             .usable = isUsable(desc.type),
             .start = desc.physical_start,
@@ -34,11 +34,11 @@ pub fn buildSimpleMMap(mmap: *uefi.tables.MemoryMapSlice, alloc: Allocator) uefi
     std.mem.sort(SimpleDescriptor, smap, {}, lessThanSMap);
 
     var i = smap.len - 1;
-    while(i > 1) : (i -= 1) {
+    while (i > 1) : (i -= 1) {
         const cur = &smap[i];
-        const prev = &smap[i-1];
+        const prev = &smap[i - 1];
         const prev_end = prev.start + prev.pages * 4096;
-        if(cur.start == prev_end and cur.usable == prev.usable) {
+        if (cur.start == prev_end and cur.usable == prev.usable) {
             // merge cur and next
             prev.pages += cur.pages;
             cur.pages = 0;
@@ -47,8 +47,8 @@ pub fn buildSimpleMMap(mmap: *uefi.tables.MemoryMapSlice, alloc: Allocator) uefi
 
     i = 0;
     var count: usize = 0;
-    while(i < smap.len) : (i += 1) {
-        if(smap[i].pages > 0) {
+    while (i < smap.len) : (i += 1) {
+        if (smap[i].pages > 0) {
             // SAFETY: i will always be >= count, thus we do not override necessary data, but all relevant items will still be present.
             smap[count] = smap[i];
             count += 1;
@@ -56,6 +56,6 @@ pub fn buildSimpleMMap(mmap: *uefi.tables.MemoryMapSlice, alloc: Allocator) uefi
     }
     smap.len = count;
     _ = alloc.resize(smap, count);
-    
+
     return smap;
 }

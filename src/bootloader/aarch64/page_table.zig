@@ -6,7 +6,7 @@ const mair = @import("mair.zig");
 
 const TABLE_L1_ENTRY: u64 = 1 << 30;
 const TABLE_MAX_SIZE: u64 = 512;
-const BLOCK_TABLE_ALIGN = std.mem.Alignment.fromByteUnits(TABLE_MAX_SIZE*@sizeOf(desc.BlockDescriptor));
+const BLOCK_TABLE_ALIGN = std.mem.Alignment.fromByteUnits(TABLE_MAX_SIZE * @sizeOf(desc.BlockDescriptor));
 
 pub const TranslationTables = struct {
     ttbr0: reg.TTBR0_EL1,
@@ -22,7 +22,7 @@ pub fn buildTCR() reg.TCR_EL1 {
     tcr.orgn0 = 0b01;
     tcr.sh0 = 0b11;
     tcr.tg0 = 0b00;
-    
+
     // higher space
     tcr.t1sz = 34;
     tcr.a1 = true;
@@ -49,7 +49,7 @@ pub fn setupIdentityMap(alloc: std.mem.Allocator, kernel_start: usize) !Translat
     for (tbl0_l1, 0..) |*entry, i| {
         const physical_address: usize = l1_phys_size * i;
         entry.* = .fromAddress(physical_address);
-        if(i == 0) { // device memory
+        if (i == 0) { // device memory
             entry.upper_attributes.xn = true;
             entry.upper_attributes.pxn = true;
             entry.lower_attributes.af = true;
