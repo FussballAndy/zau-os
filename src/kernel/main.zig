@@ -51,10 +51,7 @@ export fn _start(sys_table: *SystemTable, smap_ptr: [*]memory.SimpleDescriptor, 
     safeStart(&screenWriter) catch |err| {
         screenWriter.reset();
         paintScreen(gop_wrapper, .{});
-        // Catch in a catch seems cursed, also bsod
-        // @errorName seems to cause ub. idk why but for now we just stick to this instead of
-        // {s} and @errorName(err)
-        screenWriter.print("Encountered following error: {}\n", .{err}) catch paintScreen(gop_wrapper, .{ .blue = 255 });
+        screenWriter.print("Encountered following error: {s}\n", .{@errorName(err)}) catch paintScreen(gop_wrapper, .{ .blue = 255 });
     };
 
     while (true) {}
